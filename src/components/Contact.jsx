@@ -18,7 +18,7 @@ import {
   PROJECT_TYPES,
   SITE_META,
 } from '../data/portfolioData';
-import { getContactEndpoint, submitEnquiry } from '../utils/contactService';
+import { isContactBackendReady, submitEnquiry } from '../utils/contactService';
 import { MagneticButton } from './ui/MagneticButton';
 import { ParticlesField } from './ui/ParticlesField';
 import { TechIcon3D } from './ui/TechIcon3D';
@@ -158,7 +158,7 @@ export function Contact({ preselectedService, projectContext, onClearContext }) 
   const [openHintId, setOpenHintId] = useState(null);
   const inFlightRef = useRef(false);
 
-  const hasBackend = Boolean(getContactEndpoint());
+  const hasBackend = isContactBackendReady();
 
   const emailChannel = CONTACT_CHANNELS.find((channel) => channel.id === 'email');
   const resolvedEmail = resolveChannelLink(emailChannel);
@@ -508,13 +508,13 @@ export function Contact({ preselectedService, projectContext, onClearContext }) 
               </div>
             </div>
 
-            {/* Honest Backend Status Card */}
+            {/* Backend Connection Status Card */}
             <div className="flex items-start gap-3 rounded-2xl border border-[#3B82F6]/25 bg-[#3B82F6]/[0.07] p-4 backdrop-blur-md">
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#60A5FA]" aria-hidden="true" />
               <p className="text-xs leading-relaxed text-[#C2CDE6]">
                 {hasBackend
-                  ? 'A backend endpoint is configured via VITE_CONTACT_ENDPOINT. Enquiries will be confirmed only after server response.'
-                  : 'No backend endpoint is configured yet (set VITE_CONTACT_ENDPOINT in .env to enable live delivery). Until then, valid enquiries are prepared for copying without faking delivery.'}
+                  ? 'Connected to Supabase. Validated enquiries are saved directly to the database and confirmed only after storage succeeds.'
+                  : 'Supabase environment variables are missing. Configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to enable enquiry storage.'}
               </p>
             </div>
           </motion.div>
@@ -841,8 +841,8 @@ export function Contact({ preselectedService, projectContext, onClearContext }) 
 
                       <span className="text-[11.5px] text-[#8386A0]">
                         {hasBackend
-                          ? 'Submits to configured backend'
-                          : 'Validates locally · no delivery claimed yet'}
+                          ? 'Saved securely via Supabase'
+                          : 'Supabase not configured yet'}
                       </span>
                     </div>
                   </motion.form>

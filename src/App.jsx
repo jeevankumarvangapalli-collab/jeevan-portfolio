@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -13,10 +13,31 @@ import { ProjectModal } from './components/ui/ProjectModal';
 import { CursorSpotlight } from './components/ui/CursorSpotlight';
 import { ScrollProgress } from './components/ui/ScrollProgress';
 
+const AdminPage = lazy(() => import('./components/admin/AdminPage'));
+
+const isAdminPath = () => {
+  if (typeof window === 'undefined') return false;
+  const clean = window.location.pathname.replace(/\/+$/, '') || '/';
+  return clean === '/admin';
+};
+
 export default function App() {
+  const [onAdminRoute, setOnAdminRoute] = useState(isAdminPath);
   const [selectedService, setSelectedService] = useState(null);
   const [projectContext, setProjectContext] = useState(null);
   const [activeProject, setActiveProject] = useState(null);
+
+  useEffect(() => {
+    const onPopState = () => setOnAdminRoute(isAdminPath());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigateHome = useCallback(() => {
+    window.history.pushState({}, '', '/');
+    setOnAdminRoute(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
 
   const scrollToContact = useCallback(() => {
     const contactEl = document.getElementById('contact');
@@ -50,6 +71,22 @@ export default function App() {
     setSelectedService(null);
     setProjectContext(null);
   }, []);
+
+  if (onAdminRoute) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[#030306] font-mono text-xs text-[#9A9DB8]">
+              Loading admin portal…
+            </div>
+          }
+        >
+          <AdminPage onBackToPortfolio={navigateHome} />
+        </Suspense>
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
