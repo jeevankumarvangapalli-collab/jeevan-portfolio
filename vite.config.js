@@ -9,6 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const hasResumePdf = fs.existsSync(path.resolve(__dirname, 'public/resume.pdf'));
 
 export default defineConfig({
+  base: '/',
   plugins: [react(), tailwindcss()],
   define: {
     __RESUME_AVAILABLE__: JSON.stringify(hasResumePdf),
@@ -18,6 +19,9 @@ export default defineConfig({
     port: 5173,
   },
   build: {
+    outDir: 'dist',
+    assetsDir: 'assets',
+    emptyOutDir: true,
     rollupOptions: {
       output: {
         manualChunks(id) {
