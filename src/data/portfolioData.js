@@ -746,9 +746,11 @@ export const EXPERIENCE_TIMELINE = [
 ];
 
 /**
- * Social & contact channel placeholders.
- * Leave url / displayValue as null until real profiles and email are added.
- * No invented URLs, handles, phone numbers, or email addresses.
+ * Social & contact channels for Connect Directly.
+ * - GitHub & LinkedIn: set `url` to an https:// profile URL (opens in new tab).
+ * - WhatsApp: set `phoneNumber` with country code (e.g. '+919876543210') to open a direct wa.me chat.
+ * - Email: set `email` to open the default mail app via mailto:.
+ * Unconfigured entries stay null and display a clear PLACEHOLDER badge.
  */
 export const CONTACT_CHANNELS = [
   {
@@ -756,19 +758,19 @@ export const CONTACT_CHANNELS = [
     label: 'GitHub',
     icon: 'Github',
     accent: 'purple',
-    url: null,
-    displayValue: null,
-    placeholderText: 'GitHub profile URL not added yet',
-    configNote: 'Set url (https://github.com/...) in src/data/portfolioData.js to enable this link.',
+    url: 'https://github.com/jeevankumarvangapalli-collab',
+    displayValue: 'github.com/jeevankumarvangapalli-collab',
+    placeholderText: 'GitHub profile URL not configured',
+    configNote: 'Set url (https://github.com/...) in src/data/portfolioData.js.',
   },
   {
     id: 'linkedin',
     label: 'LinkedIn',
     icon: 'Linkedin',
     accent: 'blue',
-    url: null,
-    displayValue: null,
-    placeholderText: 'LinkedIn profile URL not added yet',
+    url: 'https://www.linkedin.com/in/jeevan-kumar-vangapalli-81b32543b/',
+    displayValue: 'linkedin.com/in/jeevan-kumar-vangapalli-81b32543b',
+    placeholderText: 'LinkedIn profile URL not configured',
     configNote: 'Set url (https://linkedin.com/in/...) in src/data/portfolioData.js to enable this link.',
   },
   {
@@ -776,20 +778,22 @@ export const CONTACT_CHANNELS = [
     label: 'WhatsApp',
     icon: 'MessageSquare',
     accent: 'purple',
-    url: null,
-    displayValue: null,
-    placeholderText: 'WhatsApp link not added yet',
-    configNote: 'Set url (https://wa.me/...) in src/data/portfolioData.js to enable direct chat.',
+    phoneNumber: '916302807708',
+    url: 'https://wa.me/916302807708',
+    displayValue: '+91 63028 07708',
+    placeholderText: 'WhatsApp number not configured',
+    configNote: 'Set phoneNumber with country code (digits or +CC...) in src/data/portfolioData.js to open a direct WhatsApp chat.',
   },
   {
     id: 'email',
     label: 'Email',
     icon: 'Mail',
     accent: 'blue',
-    url: null,
-    displayValue: null,
-    placeholderText: 'Email address not added yet',
-    configNote: 'Set displayValue and url (mailto:...) in src/data/portfolioData.js before launch.',
+    email: 'jeevankumarvangapalli@gmail.com',
+    url: 'mailto:jeevankumarvangapalli@gmail.com',
+    displayValue: 'jeevankumarvangapalli@gmail.com',
+    placeholderText: 'Email address not configured',
+    configNote: 'Set email in src/data/portfolioData.js to enable a direct mailto link.',
   },
 ];
 

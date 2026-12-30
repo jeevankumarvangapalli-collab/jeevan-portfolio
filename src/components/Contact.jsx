@@ -40,6 +40,52 @@ const SERVICE_TO_PROJECT_TYPE = {
 const isSafeHref = (url) =>
   typeof url === 'string' && /^(https?:\/\/|mailto:)/i.test(url.trim());
 
+/**
+ * Resolves a CONTACT_CHANNELS entry into a real navigable link.
+ * - WhatsApp builds https://wa.me/<digits> from phoneNumber (or uses url).
+ * - Email builds mailto:<email> from email (or uses url).
+ * - GitHub / LinkedIn use https:// url and open in a new tab.
+ */
+function resolveChannelLink(channel) {
+  if (!channel) return null;
+
+  if (channel.id === 'whatsapp' && typeof channel.phoneNumber === 'string') {
+    const digits = channel.phoneNumber.replace(/\D/g, '');
+    if (digits.length >= 7) {
+      return {
+        href: `https://wa.me/${digits}`,
+        display: channel.displayValue || channel.phoneNumber.trim(),
+        isExternal: true,
+      };
+    }
+  }
+
+  if (channel.id === 'email' && typeof channel.email === 'string') {
+    const addr = channel.email.trim();
+    if (EMAIL_PATTERN.test(addr)) {
+      return {
+        href: `mailto:${addr}`,
+        display: channel.displayValue || addr,
+        isExternal: false,
+      };
+    }
+  }
+
+  if (isSafeHref(channel.url)) {
+    const href = channel.url.trim();
+    const isExternal = /^https?:\/\//i.test(href);
+    return {
+      href,
+      display:
+        channel.displayValue ||
+        href.replace(/^https?:\/\//i, '').replace(/^mailto:/i, ''),
+      isExternal,
+    };
+  }
+
+  return null;
+}
+
 async function copyTextSafe(text) {
   if (navigator.clipboard?.writeText) {
     await navigator.clipboard.writeText(text);
@@ -115,9 +161,10 @@ export function Contact({ preselectedService, projectContext, onClearContext }) 
   const hasBackend = Boolean(getContactEndpoint());
 
   const emailChannel = CONTACT_CHANNELS.find((channel) => channel.id === 'email');
+  const resolvedEmail = resolveChannelLink(emailChannel);
   const configuredEmail =
-    emailChannel?.displayValue && typeof emailChannel.displayValue === 'string'
-      ? emailChannel.displayValue.trim()
+    resolvedEmail?.href?.startsWith('mailto:')
+      ? resolvedEmail.href.replace(/^mailto:/i, '')
       : null;
 
   useEffect(() => {
@@ -369,27 +416,23 @@ export function Contact({ preselectedService, projectContext, onClearContext }) 
                 </span>
               </div>
               <p className="mt-1.5 text-sm leading-relaxed text-[#A2A5C0]">
-                Social and email channels are kept as clean placeholders until your real URLs and address are added in{' '}
-                <code className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[11px] text-[#D4C7FF]">
-                  portfolioData.js
-                </code>
-                .
+                Reach out directly on GitHub, LinkedIn, WhatsApp, or Email.
               </p>
 
               <div className="mt-5 space-y-3">
                 {CONTACT_CHANNELS.map((channel) => {
-                  const hasLink = isSafeHref(channel.url);
+                  const resolved = resolveChannelLink(channel);
                   const hintOpen = openHintId === channel.id;
 
-                  if (hasLink) {
-                    const isExternal = /^https?:\/\//i.test(channel.url);
+                  if (resolved) {
                     return (
                       <a
                         key={channel.id}
-                        href={channel.url}
-                        target={isExternal ? '_blank' : undefined}
-                        rel={isExternal ? 'noopener noreferrer' : undefined}
-                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/[0.09] bg-[#0B0D17]/90 p-3.5 transition hover:border-[#8B5CF6]/55 hover:bg-[#121526]"
+                        href={resolved.href}
+                        target={resolved.isExternal ? '_blank' : undefined}
+                        rel={resolved.isExternal ? 'noopener noreferrer' : undefined}
+                        aria-label={`${channel.label}: ${resolved.display}`}
+                        className="group flex items-center justify-between gap-3 rounded-2xl border border-white/[0.09] bg-[#0B0D17]/90 p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#8B5CF6]/55 hover:bg-[#121526] hover:shadow-[0_14px_34px_-16px_rgba(139,92,246,0.45)]"
                       >
                         <div className="flex min-w-0 items-center gap-3.5">
                           <TechIcon3D
@@ -400,12 +443,16 @@ export function Contact({ preselectedService, projectContext, onClearContext }) 
                           />
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-white">{channel.label}</p>
-                            <p className="truncate font-mono text-[11.5px] text-[#A8AAC2]">
-                              {channel.displayValue || channel.url}
+                            <p className="truncate font-mono text-[11.5px] text-[#A8AAC2] transition group-hover:text-[#E0D4FF]">
+                              {resolved.display}
                             </p>
                           </div>
                         </div>
-                        <ExternalLink className="h-4 w-4 shrink-0 text-[#A78BFA]" aria-hidden="true" />
+                        {channel.id === 'email' ? (
+                          <Mail className="h-4 w-4 shrink-0 text-[#60A5FA] transition group-hover:translate-x-0.5" aria-hidden="true" />
+                        ) : (
+                          <ExternalLink className="h-4 w-4 shrink-0 text-[#A78BFA] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                        )}
                       </a>
                     );
                   }
